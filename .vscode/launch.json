@@ -1,0 +1,15 @@
+{
+    "version": "0.2.0",
+    "configurations": [
+        {
+            "name": "运行元器件库管理系统",
+            "type": "cppdbg",
+            "request": "launch",
+            "program": "${workspaceFolder}/project/build/part_stock_manager.exe",
+            "cwd": "${workspaceFolder}/project",
+            "MIMode": "gdb",
+            "miDebuggerPath": "C:\\APP\\mingw64\\bin\\gdb.exe",
+            "preLaunchTask": "构建元器件库管理系统"
+        }
+    ]
+}

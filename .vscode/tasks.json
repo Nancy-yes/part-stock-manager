@@ -1,0 +1,51 @@
+{
+    "tasks": [
+        {
+            "type": "process",
+            "label": "创建构建目录",
+            "command": "powershell.exe",
+            "args": [
+                "-NoProfile",
+                "-NonInteractive",
+                "-Command",
+                "New-Item -ItemType Directory -Path 'project/build' -Force -ErrorAction Stop | Out-Null"
+            ],
+            "options": {
+                "cwd": "${workspaceFolder}"
+            },
+            "problemMatcher": []
+        },
+        {
+            "type": "process",
+            "label": "构建元器件库管理系统",
+            "command": "C:\\APP\\mingw64\\bin\\g++.exe",
+            "args": [
+                "-std=c++17",
+                "-g",
+                "-Wall",
+                "-Wextra",
+                "-Wpedantic",
+                "-I",
+                "project/include",
+                "project/src/main.cpp",
+                "project/src/part.cpp",
+                "project/src/resistor.cpp",
+                "project/src/capacitor.cpp",
+                "-o",
+                "project/build/part_stock_manager.exe"
+            ],
+            "options": {
+                "cwd": "${workspaceFolder}"
+            },
+            "dependsOn": "创建构建目录",
+            "problemMatcher": [
+                "$gcc"
+            ],
+            "group": {
+                "kind": "build",
+                "isDefault": true
+            }
+        }
+    ],
+    "version": "2.0.0"
+}
