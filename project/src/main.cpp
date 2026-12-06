@@ -33,6 +33,7 @@ int main() {
     connector.lcsc_part_name = "2.54mm pin header";
     connector.footprint = "THT-1x04";
     connector.value = "1x4";
+    connector.category = u8"连接器:排针";
     connector.manufacturer_part = "PH-1X04";
     connector.manufacturer = "Example Manufacturer";
     connector.supplier_part = "SUP-P001";
@@ -47,6 +48,7 @@ int main() {
         "LCSC Part Name: 2.54mm pin header\n"
         "Footprint: THT-1x04\n"
         "Value: 1x4\n"
+        u8"Category: 连接器:排针\n"
         "Manufacturer Part: PH-1X04\n"
         "Manufacturer: Example Manufacturer\n"
         "Supplier Part: SUP-P001\n"
@@ -153,18 +155,22 @@ int main() {
     }
 
     manual_part.value = "10 kΩ";
+    manual_part.category = u8"电阻:贴片电阻";
     const string resistor_id = inventory.add_part(manual_part, "1%", "0.25 W");
     const auto* stored_resistor = dynamic_cast<const resistor*>(inventory.find_part(resistor_id));
     if (stored_resistor == nullptr || stored_resistor->value != "10 kΩ" ||
+        stored_resistor->category != manual_part.category ||
         stored_resistor->tolerance != "1%" || stored_resistor->power_watts != "0.25 W") {
         cout << "[FAIL] Resistor type or specifications\n";
         ++failures;
     }
 
     manual_part.value = "100 nF";
+    manual_part.category = u8"电容:贴片电容(MLCC)";
     const string capacitor_id = inventory.add_part(manual_part, "10%", "", "50 V");
     const auto* stored_capacitor = dynamic_cast<const capacitor*>(inventory.find_part(capacitor_id));
     if (stored_capacitor == nullptr || stored_capacitor->value != "100 nF" ||
+        stored_capacitor->category != manual_part.category ||
         stored_capacitor->tolerance != "10%" || stored_capacitor->voltage_rated != "50 V") {
         cout << "[FAIL] Capacitor type or specifications\n";
         ++failures;
@@ -172,6 +178,7 @@ int main() {
 
     manual_part.name = "Switch";
     manual_part.value = "ON/OFF";
+    manual_part.category.clear();
     const string switch_id = inventory.add_part(manual_part);
     const part* switch_item = inventory.find_part(switch_id);
     if (switch_item == nullptr || dynamic_cast<const capacitor*>(switch_item) != nullptr ||
@@ -206,7 +213,7 @@ int main() {
     try {
         const size_t records_before_bom = records.size();
         const int stock_before_bom = manual_item == nullptr ? 0 : manual_item->stock_quantity;
-        const string sample = u8"测试用bom/BOM_单相逆变器模块_单相逆变器_2026-11-23.csv";
+        const string sample = u8"测试用bom/BOM_单相逆变器模块_单相逆变器_2026-12-06.csv";
         vector<bom_row> rows;
         try {
             rows = read_bom(sample);
@@ -222,6 +229,7 @@ int main() {
             total_quantity += row.quantity;
             if (row.supplier_part == "C83055") {
                 found_capacitor = row.value == "100nF" && row.tolerance == u8"±10%" &&
+                                  row.category == u8"电容:贴片电容(MLCC)" &&
                                   row.voltage_rated == "50V" && row.power_watts.empty();
             }
         }
@@ -303,6 +311,7 @@ int main() {
         bom_row new_part = second;
         new_part.name = "Capacitor";
         new_part.value = "100 nF";
+        new_part.category = u8"电容:贴片电容(MLCC)";
         new_part.tolerance = "10%";
         new_part.voltage_rated = "50 V";
         stock_plan manual_plan = manual_batch.make_stock_plan({manual_merge, new_part});
@@ -343,6 +352,7 @@ int main() {
             manual_records[2].source != "BOM" || manual_records.back().quantity != 3 ||
             manual_records.back().source != "BOM" || created == nullptr ||
             created->stock_quantity != 3 || created->value != "100 nF" ||
+            created->category != new_part.category ||
             created->tolerance != "10%" || created->voltage_rated != "50 V" ||
             created->shelf_number != "S1" || created->box_number != "B2") {
             cout << "[FAIL] Batch inbound: manual merge, new part or BOM records\n";
@@ -352,6 +362,119 @@ int main() {
         }
     } catch (const exception& error) {
         cout << "[FAIL] Batch inbound: " << error.what() << '\n';
+        ++failures;
+    }
+
+    // 第 5 步：BOM 批量出库验收
+    try {
+        const int outbound_failures_before = failures;
+        stock_manage outbound_inventory;
+        part limited_part;
+        limited_part.name = "Connector";
+        limited_part.supplier_part = "OUT-01";
+        limited_part.stock_quantity = 9;
+        const string limited_id = outbound_inventory.add_part(limited_part);
+        part available_part;
+        available_part.name = "Socket";
+        available_part.supplier_part = "OUT-02";
+        available_part.stock_quantity = 4;
+        const string available_id = outbound_inventory.add_part(available_part);
+        const size_t records_before_outbound = outbound_inventory.get_records().size();
+
+        // 同一物料每块板用 2 件和 3 件，两块板合计需要 10 件
+        bom_row first;
+        first.name = limited_part.name;
+        first.supplier_part = limited_part.supplier_part;
+        first.quantity = 2;
+        bom_row second = first;
+        second.quantity = 3;
+        bom_row available;
+        available.name = available_part.name;
+        available.supplier_part = available_part.supplier_part;
+        available.quantity = 1;
+        const auto short_plan = outbound_inventory.make_outbound_plan({available, first, second}, 2);
+        try {
+            const auto preview = outbound_inventory - short_plan;
+            if (preview.size() != 2 || preview[0].item.target_id != available_id ||
+                preview[0].quantity != 2 || preview[0].after_quantity != 2 ||
+                preview[1].item.target_id != limited_id || preview[1].before_quantity != 9 ||
+                preview[1].quantity != 10 || preview[1].shortage_quantity != 1) {
+                cout << "[FAIL] Batch outbound: expected 10 required, 9 in stock, 1 short\n";
+                ++failures;
+            }
+        } catch (const exception& error) {
+            cout << "[FAIL] Batch outbound: shortage preview did not return the missing quantity: "
+                 << error.what() << '\n';
+            ++failures;
+        }
+
+        try {
+            outbound_inventory.confirm_stock_plan(short_plan);
+            cout << "[FAIL] Batch outbound: confirmed a plan with insufficient stock\n";
+            ++failures;
+        } catch (const invalid_argument&) {
+            // 即使先遇到库存充足的物料，整批也不能部分扣减
+        }
+        if (outbound_inventory.find_part(limited_id)->stock_quantity != 9 ||
+            outbound_inventory.find_part(available_id)->stock_quantity != 4 ||
+            outbound_inventory.get_records().size() != records_before_outbound) {
+            cout << "[FAIL] Batch outbound: rejected confirmation changed stock or records\n";
+            ++failures;
+        }
+
+        bom_row unmatched = second;
+        unmatched.supplier_part.clear();
+        bom_row skipped = unmatched;
+        skipped.name = "Skip this part";
+        skipped.quantity = 100;
+        auto manual_plan = outbound_inventory.make_outbound_plan({unmatched, skipped}, 3);
+        if (!manual_plan.items.at(0).target_id.empty() ||
+            !manual_plan.items.at(1).target_id.empty()) {
+            cout << "[FAIL] Batch outbound: unmatched rows should await selection\n";
+            ++failures;
+        }
+        manual_plan.items[0].target_id = limited_id;
+        manual_plan.items[1].skip = true;
+        {
+            const auto preview = outbound_inventory - manual_plan;
+            if (preview.size() != 1 || preview[0].item.target_id != limited_id ||
+                preview[0].quantity != 9 || preview[0].after_quantity != 0 ||
+                preview[0].shortage_quantity != 0) {
+                cout << "[FAIL] Batch outbound: manual match or skip preview\n";
+                ++failures;
+            }
+        }  // 丢弃预览以模拟取消，确认前不扣减库存
+        if (outbound_inventory.find_part(limited_id)->stock_quantity != 9 ||
+            outbound_inventory.get_records().size() != records_before_outbound) {
+            cout << "[FAIL] Batch outbound: preview changed stock or records\n";
+            ++failures;
+        }
+
+        outbound_inventory.confirm_stock_plan(manual_plan);
+        const auto& outbound_records = outbound_inventory.get_records();
+        if (outbound_inventory.find_part(limited_id)->stock_quantity != 0 ||
+            outbound_inventory.find_part(available_id)->stock_quantity != 4 ||
+            outbound_records.size() != records_before_outbound + 1 ||
+            outbound_records.back().part_id != limited_id || outbound_records.back().quantity != 9 ||
+            outbound_records.back().direction != "out" || outbound_records.back().source != "BOM") {
+            cout << "[FAIL] Batch outbound: confirmed stock or BOM record is incorrect\n";
+            ++failures;
+        } else {
+            cout << "[PASS] Batch outbound: manual match, skip and confirmed BOM record\n";
+        }
+
+        try {
+            outbound_inventory.make_outbound_plan({first}, 0);
+            cout << "[FAIL] Batch outbound: accepted zero boards\n";
+            ++failures;
+        } catch (const invalid_argument&) {
+            // 装配板数必须为正整数
+        }
+        if (failures == outbound_failures_before) {
+            cout << "[PASS] Batch outbound acceptance\n";
+        }
+    } catch (const exception& error) {
+        cout << "[FAIL] Batch outbound: " << error.what() << '\n';
         ++failures;
     }
 

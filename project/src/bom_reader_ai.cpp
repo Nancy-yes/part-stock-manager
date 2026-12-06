@@ -1,3 +1,5 @@
+//----------ai_begin----------
+// AI 实现 BOM 解码、分列和校验，Category 映射由用户补充
 #include "bom_reader_ai.h"
 
 #include <cerrno>
@@ -209,6 +211,7 @@ std::vector<bom_row> read_bom(const std::string& path) {
         row.lcsc_part_name = field("LCSC Part Name");
         row.footprint = field("Footprint");
         row.value = field("Value");
+        row.category = field("Category");
         row.manufacturer_part = field("Manufacturer Part");
         row.manufacturer = field("Manufacturer");
         row.supplier_part = field("Supplier Part");
@@ -219,3 +222,4 @@ std::vector<bom_row> read_bom(const std::string& path) {
     }
     return rows;
 }
+//----------ai_end----------

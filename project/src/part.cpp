@@ -12,6 +12,7 @@ string part::format_details() const {
             << "LCSC Part Name: " << lcsc_part_name << '\n'
             << "Footprint: " << footprint << '\n'
             << "Value: " << value << '\n'
+            << "Category: " << category << '\n'
             << "Manufacturer Part: " << manufacturer_part << '\n'
             << "Manufacturer: " << manufacturer << '\n'
             << "Supplier Part: " << supplier_part << '\n'

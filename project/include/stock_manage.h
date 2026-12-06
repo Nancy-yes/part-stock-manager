@@ -22,11 +22,15 @@ class stock_manage {
 public:
     //按供应商料号生成计划，未匹配或多重匹配时留待选择
     stock_plan make_stock_plan(const std::vector<bom_row>& rows) const;
+    //按装配板数生成出库计划
+    stock_plan make_outbound_plan(const std::vector<bom_row>& rows, int board_count) const;
+    //计算批量出库需求和缺料数量
+    std::vector<stock_preview> operator-(const stock_plan& plan) const;
     //计算批量入库预览
     std::vector<stock_preview> operator+(const stock_plan& plan) const;
     //校验整批计划后更新库存并登记 BOM 记录
     void confirm_stock_plan(const stock_plan& plan);
-    //按规格单位建档并登记初始入库，返回库存编号
+    //按分类建档并登记初始入库，返回库存编号
     std::string add_part(const part& info, const std::string& tolerance = "",
                          const std::string& power_watts = "",
                          const std::string& voltage_rated = "");

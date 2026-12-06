@@ -1,16 +1,13 @@
 #include "stock_manage.h"
 #include "resistor.h"
 #include "capacitor.h"
-#include <algorithm>
-#include <cctype>
 #include <climits>
 #include <ctime>
-#include <regex>
 #include <stdexcept>
 
 using namespace std;
 
-//按规格值识别类型并保存物料
+//按分类识别类型并保存物料
 string stock_manage::add_part(const part& info, const string& tolerance,
                               const string& power_watts, const string& voltage_rated) {
     if (info.name.find_first_not_of(" \t\r\n") == string::npos ||
@@ -20,16 +17,24 @@ string stock_manage::add_part(const part& info, const string& tolerance,
     if (next_id == INT_MAX) {
         throw overflow_error("Part ID limit reached");
     }
-    string unit_value = info.value;  //用于判断单位的规格值
-    unit_value.erase(remove_if(unit_value.begin(), unit_value.end(),
-        [](unsigned char character) { return isspace(character); }), unit_value.end());
-    const regex capacitor_rule(R"([ \t]*[0-9]+(\.[0-9]+)?[ \t]*(pF|nF|uF|mF|F)[ \t]*)");  //电容规格规则
-    const bool is_capacitor = regex_match(info.value, capacitor_rule);  //是否符合电容规格
+    string main_category = info.category;  //主分类
+    const size_t first = main_category.find_first_not_of(" \t\r\n");  //首个非空白位置
+    if (first != string::npos) {
+        main_category.erase(0, first);
+        size_t separator = main_category.find(':');  //分类分隔位置
+        if (separator == string::npos) {
+            separator = main_category.find(u8"：");
+        }
+        if (separator != string::npos) {
+            main_category.erase(separator);
+        }
+        main_category.erase(main_category.find_last_not_of(" \t\r\n") + 1);
+    } else {
+        main_category.clear();
+    }
     unique_ptr<part> item;  //待建档的元器件
-    if (is_capacitor ||
-        (unit_value.size() >= 2 && unit_value.compare(unit_value.size() - 2, 2, "Ω") == 0) ||
-        (unit_value.size() >= 3 && unit_value.compare(unit_value.size() - 3, 3, "Ohm") == 0)) {
-        if (is_capacitor) {
+    if (main_category == u8"电容" || main_category == u8"电阻") {
+        if (main_category == u8"电容") {
             unique_ptr<capacitor> new_capacitor(new capacitor);  //电容对象
             new_capacitor->tolerance = tolerance;
             new_capacitor->voltage_rated = voltage_rated;

@@ -11,6 +11,7 @@ public:
     std::string lcsc_part_name;  //立创元件名
     std::string footprint;  //封装
     std::string value;  //规格值
+    std::string category;  //元器件分类
     std::string manufacturer_part;  //制造商料号
     std::string manufacturer;  //制造商
     std::string supplier_part;  //供应商料号

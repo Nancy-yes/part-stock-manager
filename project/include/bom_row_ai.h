@@ -1,3 +1,5 @@
+//----------ai_begin----------
+// AI 编写 BOM 明细结构，Category 字段由用户补充
 #ifndef BOM_ROW_AI_H
 #define BOM_ROW_AI_H
 
@@ -10,6 +12,7 @@ struct bom_row {
     int quantity = 0;
     std::string footprint;
     std::string value;
+    std::string category;  //元器件分类
     std::string manufacturer_part;
     std::string manufacturer;
     std::string supplier_part;
@@ -19,3 +22,4 @@ struct bom_row {
 };
 
 #endif
+//----------ai_end----------
