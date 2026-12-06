@@ -1,7 +1,7 @@
-#ifndef BOM_READER_H
-#define BOM_READER_H
+#ifndef BOM_READER_AI_H
+#define BOM_READER_AI_H
 
-#include "bom_row.h"
+#include "bom_row_ai.h"
 
 #include <string>
 #include <vector>

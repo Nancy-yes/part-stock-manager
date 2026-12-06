@@ -1,4 +1,4 @@
-#include "bom_reader.h"
+#include "bom_reader_ai.h"
 #include "capacitor.h"
 #include "part.h"
 #include "resistor.h"
@@ -15,7 +15,7 @@ using namespace std;
 int main() {
     
 
-    //ai_begin
+    //----------ai_begin----------
     static_assert(has_virtual_destructor_v<part>,
                   "part must have a virtual destructor");
 
@@ -242,7 +242,120 @@ int main() {
         ++failures;
     }
 
+    // 第 4 步：BOM 批量入库验收
+    try {
+        stock_manage batch_inventory;
+        part initial_part;
+        initial_part.name = "Connector";
+        initial_part.supplier_part = "C100";
+        initial_part.stock_quantity = 10;
+        const string target_id = batch_inventory.add_part(initial_part);
+
+        // 同一料号的两行应自动匹配到同一物料并合计
+        bom_row first;
+        first.name = initial_part.name;
+        first.supplier_part = initial_part.supplier_part;
+        first.quantity = 2;
+        bom_row second = first;
+        second.quantity = 3;
+        const stock_plan automatic_plan = batch_inventory.make_stock_plan({first, second});
+        if (automatic_plan.items.size() != 2 ||
+            automatic_plan.items[0].target_id != target_id ||
+            automatic_plan.items[1].target_id != target_id) {
+            cout << "[FAIL] Batch inbound: automatic supplier match\n";
+            ++failures;
+        }
+        {
+            const auto preview = batch_inventory + automatic_plan;
+            if (preview.size() != 1 || preview[0].before_quantity != 10 ||
+                preview[0].quantity != 5 || preview[0].after_quantity != 15) {
+                cout << "[FAIL] Batch inbound: expected 10 + (2 + 3) = 15";
+                if (preview.size() == 1) {
+                    cout << ", got " << preview[0].after_quantity;
+                }
+                cout << '\n';
+                ++failures;
+            }
+        }  // 丢弃预览，不确认入库
+        const part* target = batch_inventory.find_part(target_id);
+        if (target == nullptr || target->stock_quantity != 10 ||
+            batch_inventory.get_records().size() != 1) {
+            cout << "[FAIL] Batch inbound: preview changed stock or records\n";
+            ++failures;
+        }
+
+        batch_inventory.confirm_stock_plan(automatic_plan);
+        target = batch_inventory.find_part(target_id);
+        const auto& confirmed = batch_inventory.get_records();
+        if (target == nullptr || target->stock_quantity != 15 || confirmed.size() != 2 ||
+            confirmed.back().part_id != target_id || confirmed.back().quantity != 5 ||
+            confirmed.back().direction != "in" || confirmed.back().source != "BOM") {
+            cout << "[FAIL] Batch inbound: confirmed total or BOM record is incorrect\n";
+            ++failures;
+        }
+
+        // 无料号或有多个匹配目标时，等待人工选择
+        stock_manage manual_batch;
+        const string merge_id = manual_batch.add_part(initial_part);
+        manual_batch.add_part(initial_part);
+        bom_row manual_merge = first;
+        manual_merge.supplier_part.clear();
+        bom_row new_part = second;
+        new_part.name = "Capacitor";
+        new_part.value = "100 nF";
+        new_part.tolerance = "10%";
+        new_part.voltage_rated = "50 V";
+        stock_plan manual_plan = manual_batch.make_stock_plan({manual_merge, new_part});
+        if (manual_plan.items.size() != 2 || !manual_plan.items[0].target_id.empty() ||
+            !manual_plan.items[1].target_id.empty()) {
+            cout << "[FAIL] Batch inbound: unresolved rows should await manual selection\n";
+            ++failures;
+        }
+        manual_plan.items.at(0).target_id = merge_id;
+        try {
+            manual_batch.confirm_stock_plan(manual_plan);
+            cout << "[FAIL] Batch inbound: confirmed a plan with an unresolved row\n";
+            ++failures;
+        } catch (const invalid_argument&) {
+            // 有一行未选择时，整批确认应失败
+        }
+
+        manual_plan.items.at(1).create_new = true;
+        manual_plan.items.at(1).shelf_number = "S1";
+        manual_plan.items.at(1).box_number = "B2";
+        const auto manual_preview = manual_batch + manual_plan;
+        const part* merged = manual_batch.find_part(merge_id);
+        if (manual_preview.size() != 2 || manual_preview[0].after_quantity != 12 ||
+            manual_preview[1].before_quantity != 0 || manual_preview[1].after_quantity != 3 ||
+            merged == nullptr || merged->stock_quantity != 10 ||
+            manual_batch.get_records().size() != 2) {
+            cout << "[FAIL] Batch inbound: manual preview or rejected confirmation changed state\n";
+            ++failures;
+        }
+
+        manual_batch.confirm_stock_plan(manual_plan);
+        merged = manual_batch.find_part(merge_id);
+        const auto& manual_records = manual_batch.get_records();
+        const auto* created = manual_records.empty() ? nullptr : dynamic_cast<const capacitor*>(
+            manual_batch.find_part(manual_records.back().part_id));
+        if (merged == nullptr || merged->stock_quantity != 12 || manual_records.size() != 4 ||
+            manual_records[2].part_id != merge_id || manual_records[2].quantity != 2 ||
+            manual_records[2].source != "BOM" || manual_records.back().quantity != 3 ||
+            manual_records.back().source != "BOM" || created == nullptr ||
+            created->stock_quantity != 3 || created->value != "100 nF" ||
+            created->tolerance != "10%" || created->voltage_rated != "50 V" ||
+            created->shelf_number != "S1" || created->box_number != "B2") {
+            cout << "[FAIL] Batch inbound: manual merge, new part or BOM records\n";
+            ++failures;
+        } else {
+            cout << "[PASS] Batch inbound: manual merge and new part\n";
+        }
+    } catch (const exception& error) {
+        cout << "[FAIL] Batch inbound: " << error.what() << '\n';
+        ++failures;
+    }
+
     cout << "Failures: " << failures << '\n';
     return failures == 0 ? 0 : 1;
-    //ai_end
+    //----------ai_end----------
 }

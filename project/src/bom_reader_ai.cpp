@@ -1,4 +1,4 @@
-#include "bom_reader.h"
+#include "bom_reader_ai.h"
 
 #include <cerrno>
 #include <charconv>
@@ -12,7 +12,6 @@
 #include <unordered_map>
 #include <utility>
 
-//ai_begin
 namespace {
 
 std::runtime_error line_error(std::size_t line, const std::string& message) {
@@ -220,4 +219,3 @@ std::vector<bom_row> read_bom(const std::string& path) {
     }
     return rows;
 }
-//ai_end

@@ -1,9 +1,8 @@
-#ifndef BOM_ROW_H
-#define BOM_ROW_H
+#ifndef BOM_ROW_AI_H
+#define BOM_ROW_AI_H
 
 #include <string>
 
-//ai_begin
 // 保存嘉立创 BOM 的一行物料明细
 struct bom_row {
     std::string name;
@@ -18,6 +17,5 @@ struct bom_row {
     std::string voltage_rated;
     std::string power_watts;
 };
-//ai_end
 
 #endif
