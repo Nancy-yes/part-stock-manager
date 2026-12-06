@@ -5,11 +5,12 @@
 #include <cctype>
 #include <climits>
 #include <ctime>
+#include <regex>
 #include <stdexcept>
 
 using namespace std;
 
-//按规格值末尾的单位选择类型并保存物料
+//按规格值识别类型并保存物料
 string stock_manage::add_part(const part& info, const string& tolerance,
                               const string& power_watts, const string& voltage_rated) {
     if (info.name.find_first_not_of(" \t\r\n") == string::npos ||
@@ -22,11 +23,13 @@ string stock_manage::add_part(const part& info, const string& tolerance,
     string unit_value = info.value;  //用于判断单位的规格值
     unit_value.erase(remove_if(unit_value.begin(), unit_value.end(),
         [](unsigned char character) { return isspace(character); }), unit_value.end());
+    const regex capacitor_rule(R"([ \t]*[0-9]+(\.[0-9]+)?[ \t]*(pF|nF|uF|mF|F)[ \t]*)");  //电容规格规则
+    const bool is_capacitor = regex_match(info.value, capacitor_rule);  //是否符合电容规格
     unique_ptr<part> item;  //待建档的元器件
-    if ((!unit_value.empty() && unit_value.back() == 'F') ||
+    if (is_capacitor ||
         (unit_value.size() >= 2 && unit_value.compare(unit_value.size() - 2, 2, "Ω") == 0) ||
         (unit_value.size() >= 3 && unit_value.compare(unit_value.size() - 3, 3, "Ohm") == 0)) {
-        if (unit_value.back() == 'F') {
+        if (is_capacitor) {
             unique_ptr<capacitor> new_capacitor(new capacitor);  //电容对象
             new_capacitor->tolerance = tolerance;
             new_capacitor->voltage_rated = voltage_rated;
