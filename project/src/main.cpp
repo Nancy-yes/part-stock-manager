@@ -1,3 +1,4 @@
+#include "bom_reader.h"
 #include "capacitor.h"
 #include "part.h"
 #include "resistor.h"
@@ -6,6 +7,7 @@
 #include <iostream>
 #include <stdexcept>
 #include <string>
+#include <system_error>
 #include <type_traits>
 
 using namespace std;
@@ -199,6 +201,47 @@ int main() {
              << record.name << ' ' << record.quantity << ' '
              << record.direction << ' ' << record.source << '\n';
     }
+
+    // 第 3 步：读取真实的嘉立创 BOM 样例
+    try {
+        const size_t records_before_bom = records.size();
+        const int stock_before_bom = manual_item == nullptr ? 0 : manual_item->stock_quantity;
+        const string sample = u8"测试用bom/BOM_单相逆变器模块_单相逆变器_2026-11-23.csv";
+        vector<bom_row> rows;
+        try {
+            rows = read_bom(sample);
+        } catch (const system_error& error) {
+            if (error.code() != errc::no_such_file_or_directory) {
+                throw;
+            }
+            rows = read_bom("../" + sample);
+        }
+        long long total_quantity = 0;
+        bool found_capacitor = false;
+        for (const bom_row& row : rows) {
+            total_quantity += row.quantity;
+            if (row.supplier_part == "C83055") {
+                found_capacitor = row.value == "100nF" && row.tolerance == u8"±10%" &&
+                                  row.voltage_rated == "50V" && row.power_watts.empty();
+            }
+        }
+        if (rows.size() != 18 || total_quantity != 66 || !found_capacitor) {
+            cout << "[FAIL] BOM sample rows, total quantity or capacitor details\n";
+            ++failures;
+        } else {
+            cout << "[PASS] BOM sample: " << rows.size() << " rows, "
+                 << total_quantity << " parts\n";
+        }
+        if (records.size() != records_before_bom ||
+            (manual_item != nullptr && manual_item->stock_quantity != stock_before_bom)) {
+            cout << "[FAIL] BOM reading changed stock or records\n";
+            ++failures;
+        }
+    } catch (const exception& error) {
+        cout << "[FAIL] BOM sample: " << error.what() << '\n';
+        ++failures;
+    }
+
     cout << "Failures: " << failures << '\n';
     return failures == 0 ? 0 : 1;
     //ai_end

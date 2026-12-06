@@ -32,6 +32,7 @@
                 "project/src/resistor.cpp",
                 "project/src/capacitor.cpp",
                 "project/src/stock_manage.cpp",
+                "project/src/bom_reader.cpp",
                 "-o",
                 "project/build/part_stock_manager.exe"
             ],
