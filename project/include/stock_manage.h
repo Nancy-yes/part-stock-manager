@@ -1,0 +1,45 @@
+#ifndef STOCK_MANAGE_H
+#define STOCK_MANAGE_H
+
+#include "part.h"
+#include <memory>
+#include <vector>
+
+//一次出入库操作的记录
+class stock_record {
+public:
+    std::string operation_time;  //操作时间
+    std::string part_id;  //库存编号
+    std::string name;  //物料名称
+    int quantity = 0;  //操作数量
+    std::string direction;  //入库或出库
+    std::string source;  //操作来源
+};
+
+//管理内存中的元器件库存和操作记录
+class stock_manage {
+public:
+    //按规格单位建档并登记初始入库，返回库存编号
+    std::string add_part(const part& info, const std::string& tolerance = "",
+                         const std::string& power_watts = "",
+                         const std::string& voltage_rated = "");
+    //为已有物料增加库存
+    void stock_in(const std::string& part_id, int quantity);
+    //为已有物料扣减库存
+    void stock_out(const std::string& part_id, int quantity);
+    //返回指定物料，编号不存在时返回空指针
+    const part* find_part(const std::string& part_id) const;
+    //返回操作记录供查看
+    const std::vector<stock_record>& get_records() const;
+
+private:
+    std::vector<std::unique_ptr<part>> parts;  //库存物料集合
+    std::vector<stock_record> records;  //出入库记录集合
+    int next_id = 1;  //下一个库存编号
+
+    //生成一条手工操作记录
+    stock_record make_record(const part& item, int quantity,
+                             const std::string& direction) const;
+};
+
+#endif

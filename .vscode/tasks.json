@@ -31,6 +31,7 @@
                 "project/src/part.cpp",
                 "project/src/resistor.cpp",
                 "project/src/capacitor.cpp",
+                "project/src/stock_manage.cpp",
                 "-o",
                 "project/build/part_stock_manager.exe"
             ],

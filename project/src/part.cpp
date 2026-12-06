@@ -2,9 +2,11 @@
 
 #include <sstream>
 
+using namespace std;
+
 //把通用元器件资料拼成多行字符串
-std::string part::format_details() const {
-    std::ostringstream details;  //规格说明字符串流
+string part::format_details() const {
+    ostringstream details;  //规格说明字符串流
     details << "Part ID: " << part_id << '\n'
             << "Name: " << name << '\n'
             << "LCSC Part Name: " << lcsc_part_name << '\n'
