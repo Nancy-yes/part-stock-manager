@@ -40,6 +40,8 @@ public:
     void stock_out(const std::string& part_id, int quantity);
     //返回指定物料，编号不存在时返回空指针
     const part* find_part(const std::string& part_id) const;
+    //按字段查询物料，1料号、2名称、3规格值、4封装、5立创元件名
+    std::vector<const part*> search_part(int field, const std::string& keyword) const;
     //返回操作记录供查看
     const std::vector<stock_record>& get_records() const;
 

@@ -104,6 +104,47 @@ const vector<stock_record>& stock_manage::get_records() const {
     return records;
 }
 
+//料号精确匹配，其余字段包含匹配
+vector<const part*> stock_manage::search_part(int field, const string& keyword) const {
+    if (field < 1 || field > 5) {
+        throw invalid_argument("Invalid search field");
+    }
+    if (keyword.find_first_not_of(" \t\r\n") == string::npos) {
+        throw invalid_argument("Search keyword cannot be empty");
+    }
+    vector<const part*> result;  //查询结果
+    for (const auto& item : parts) {  //当前物料
+        string field_value;  //待查询字段
+        switch (field) {
+        case 1:
+            field_value = item->supplier_part;
+            break;
+        case 2:
+            field_value = item->name;
+            break;
+        case 3:
+            field_value = item->value;
+            break;
+        case 4:
+            field_value = item->footprint;
+            break;
+        case 5:
+            field_value = item->lcsc_part_name;
+            break;
+        }
+        bool matched = false;  //是否命中
+        if (field == 1) {
+            matched = field_value == keyword;
+        } else {
+            matched = field_value.find(keyword) != string::npos;
+        }
+        if (matched) {
+            result.push_back(item.get());
+        }
+    }
+    return result;
+}
+
 //生成包含本地时间的手工操作记录
 stock_record stock_manage::make_record(const part& item, int quantity,
                                        const string& direction) const {
