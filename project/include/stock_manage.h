@@ -4,6 +4,7 @@
 #include "part.h"
 #include "stock_plan.h"
 #include <memory>
+#include <ostream>
 #include <vector>
 
 //一次出入库操作的记录
@@ -48,6 +49,8 @@ public:
     std::vector<const part*> find_low_stock() const;
     //返回操作记录供查看
     const std::vector<stock_record>& get_records() const;
+    //显示全部出入库记录
+    void show_records(std::ostream& output) const;
 
 private:
     std::vector<std::unique_ptr<part>> parts;  //库存物料集合

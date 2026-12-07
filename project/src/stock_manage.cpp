@@ -129,6 +129,51 @@ const vector<stock_record>& stock_manage::get_records() const {
     return records;
 }
 
+//按登记顺序显示时间、物料、数量、操作类型和来源
+void stock_manage::show_records(ostream& output) const {
+    const vector<stock_record>& history = get_records();  //操作记录
+    if (history.empty()) {
+        output << u8"暂无出入库记录\n";
+        return;
+    }
+    output << u8"时间\t物料编号\t名称\t数量\t操作类型\t来源\n";
+    for (const stock_record& record : history) {  //当前记录
+        string direction_text = record.direction;  //操作类型文字
+        string source_text = record.source;  //来源文字
+        if (record.direction == "in") {
+            direction_text = u8"入库";
+        } else if (record.direction == "out") {
+            direction_text = u8"出库";
+        }
+        if (record.source == "manual") {
+            source_text = u8"手工";
+        }
+        output << record.operation_time << '\t'
+               << record.part_id << '\t';
+        //----------ai_begin----------
+        // 显示时转义物料名称中的 Tab 和换行，防止记录错列或错行
+        for (char character : record.name) {
+            switch (character) {
+            case '\t':
+                output << "\\t";
+                break;
+            case '\r':
+                output << "\\r";
+                break;
+            case '\n':
+                output << "\\n";
+                break;
+            default:
+                output << character;
+            }
+        }
+        //----------ai_end----------
+        output << '\t' << record.quantity << '\t'
+               << direction_text << '\t'
+               << source_text << '\n';
+    }
+}
+
 //料号精确匹配，其余字段包含匹配
 vector<const part*> stock_manage::search_part(int field, const string& keyword) const {
     if (field < 1 || field > 5) {
