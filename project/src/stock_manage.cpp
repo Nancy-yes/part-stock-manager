@@ -99,6 +99,31 @@ const part* stock_manage::find_part(const string& part_id) const {
     return nullptr;
 }
 
+//按编号修改物料的库存下限
+void stock_manage::set_min_stock(const string& part_id, int min_stock) {
+    if (min_stock < 0) {
+        throw invalid_argument("Minimum stock cannot be negative");
+    }
+    for (const auto& item : parts) {  //当前物料
+        if (item->part_id == part_id) {
+            item->min_stock = min_stock;
+            return;
+        }
+    }
+    throw invalid_argument("Part ID not found");
+}
+
+//筛选当前库存量严格小于下限的物料
+vector<const part*> stock_manage::find_low_stock() const {
+    vector<const part*> result;  //低库存物料
+    for (const auto& item : parts) {  //当前物料
+        if (item->stock_quantity < item->min_stock) {
+            result.push_back(item.get());
+        }
+    }
+    return result;
+}
+
 //提供只读的操作记录
 const vector<stock_record>& stock_manage::get_records() const {
     return records;

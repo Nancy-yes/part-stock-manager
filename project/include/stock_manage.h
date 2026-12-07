@@ -42,6 +42,10 @@ public:
     const part* find_part(const std::string& part_id) const;
     //按字段查询物料，1料号、2名称、3规格值、4封装、5立创元件名
     std::vector<const part*> search_part(int field, const std::string& keyword) const;
+    //按库存编号设置非负的库存下限
+    void set_min_stock(const std::string& part_id, int min_stock);
+    //返回库存量低于下限的全部物料
+    std::vector<const part*> find_low_stock() const;
     //返回操作记录供查看
     const std::vector<stock_record>& get_records() const;
 
