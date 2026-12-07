@@ -4,6 +4,7 @@
 #include "part.h"
 #include "stock_plan.h"
 #include <memory>
+#include <ostream>
 #include <vector>
 
 //一次出入库操作的记录
@@ -40,8 +41,16 @@ public:
     void stock_out(const std::string& part_id, int quantity);
     //返回指定物料，编号不存在时返回空指针
     const part* find_part(const std::string& part_id) const;
+    //按字段查询物料，1料号、2名称、3规格值、4封装、5立创元件名
+    std::vector<const part*> search_part(int field, const std::string& keyword) const;
+    //按库存编号设置非负的库存下限
+    void set_min_stock(const std::string& part_id, int min_stock);
+    //返回库存量低于下限的全部物料
+    std::vector<const part*> find_low_stock() const;
     //返回操作记录供查看
     const std::vector<stock_record>& get_records() const;
+    //显示全部出入库记录
+    void show_records(std::ostream& output) const;
 
 private:
     std::vector<std::unique_ptr<part>> parts;  //库存物料集合

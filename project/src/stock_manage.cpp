@@ -99,9 +99,120 @@ const part* stock_manage::find_part(const string& part_id) const {
     return nullptr;
 }
 
+//按编号修改物料的库存下限
+void stock_manage::set_min_stock(const string& part_id, int min_stock) {
+    if (min_stock < 0) {
+        throw invalid_argument("Minimum stock cannot be negative");
+    }
+    for (const auto& item : parts) {  //当前物料
+        if (item->part_id == part_id) {
+            item->min_stock = min_stock;
+            return;
+        }
+    }
+    throw invalid_argument("Part ID not found");
+}
+
+//筛选当前库存量严格小于下限的物料
+vector<const part*> stock_manage::find_low_stock() const {
+    vector<const part*> result;  //低库存物料
+    for (const auto& item : parts) {  //当前物料
+        if (item->stock_quantity < item->min_stock) {
+            result.push_back(item.get());
+        }
+    }
+    return result;
+}
+
 //提供只读的操作记录
 const vector<stock_record>& stock_manage::get_records() const {
     return records;
+}
+
+//按登记顺序显示时间、物料、数量、操作类型和来源
+void stock_manage::show_records(ostream& output) const {
+    const vector<stock_record>& history = get_records();  //操作记录
+    if (history.empty()) {
+        output << u8"暂无出入库记录\n";
+        return;
+    }
+    output << u8"时间\t物料编号\t名称\t数量\t操作类型\t来源\n";
+    for (const stock_record& record : history) {  //当前记录
+        string direction_text = record.direction;  //操作类型文字
+        string source_text = record.source;  //来源文字
+        if (record.direction == "in") {
+            direction_text = u8"入库";
+        } else if (record.direction == "out") {
+            direction_text = u8"出库";
+        }
+        if (record.source == "manual") {
+            source_text = u8"手工";
+        }
+        output << record.operation_time << '\t'
+               << record.part_id << '\t';
+        //----------ai_begin----------
+        // 显示时转义物料名称中的 Tab 和换行，防止记录错列或错行
+        for (char character : record.name) {
+            switch (character) {
+            case '\t':
+                output << "\\t";
+                break;
+            case '\r':
+                output << "\\r";
+                break;
+            case '\n':
+                output << "\\n";
+                break;
+            default:
+                output << character;
+            }
+        }
+        //----------ai_end----------
+        output << '\t' << record.quantity << '\t'
+               << direction_text << '\t'
+               << source_text << '\n';
+    }
+}
+
+//料号精确匹配，其余字段包含匹配
+vector<const part*> stock_manage::search_part(int field, const string& keyword) const {
+    if (field < 1 || field > 5) {
+        throw invalid_argument("Invalid search field");
+    }
+    if (keyword.find_first_not_of(" \t\r\n") == string::npos) {
+        throw invalid_argument("Search keyword cannot be empty");
+    }
+    vector<const part*> result;  //查询结果
+    for (const auto& item : parts) {  //当前物料
+        string field_value;  //待查询字段
+        switch (field) {
+        case 1:
+            field_value = item->supplier_part;
+            break;
+        case 2:
+            field_value = item->name;
+            break;
+        case 3:
+            field_value = item->value;
+            break;
+        case 4:
+            field_value = item->footprint;
+            break;
+        case 5:
+            field_value = item->lcsc_part_name;
+            break;
+        }
+        bool matched = false;  //是否命中
+        if (field == 1) {
+            matched = field_value == keyword;
+        } else {
+            matched = field_value.find(keyword) != string::npos;
+        }
+        if (matched) {
+            result.push_back(item.get());
+        }
+    }
+    return result;
 }
 
 //生成包含本地时间的手工操作记录
