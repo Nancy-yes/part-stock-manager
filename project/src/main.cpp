@@ -1,10 +1,15 @@
 #include "bom_reader_ai.h"
 #include "capacitor.h"
+#include "data_file.h"
 #include "part.h"
 #include "resistor.h"
 #include "stock_manage.h"
 
+#include <chrono>
+#include <cstdio>
+#include <fstream>
 #include <iostream>
+#include <random>
 #include <stdexcept>
 #include <string>
 #include <system_error>
@@ -477,6 +482,86 @@ int main() {
         cout << "[FAIL] Batch outbound: " << error.what() << '\n';
         ++failures;
     }
+
+    // 第 7 步：用独立临时文件验证 CSV 存档往返
+    const string archive_prefix = "stock-test-" +
+        to_string(chrono::steady_clock::now().time_since_epoch().count()) + "-" +
+        to_string(random_device{}());
+    const string test_parts = archive_prefix + "-parts.csv";
+    const string test_records = archive_prefix + "-records.csv";
+    try {
+        stock_manage saved;
+        part quoted = connector;
+        quoted.name = u8"接线端子,\"测试\"\r\n第二行";
+        const string plain_id = saved.add_part(quoted);
+        part resistor_info = sample_resistor;
+        resistor_info.category = u8"电阻:贴片电阻";
+        resistor_info.stock_quantity = 5;
+        const string resistor_id_saved = saved.add_part(resistor_info, "1%", "0.25 W");
+        part capacitor_info = sample_capacitor;
+        capacitor_info.category = u8"电容:贴片电容(MLCC)";
+        capacitor_info.stock_quantity = 2;
+        capacitor_info.supplier_part = "ARCHIVE-C1";
+        capacitor_info.min_stock = 3;
+        const string capacitor_id_saved = saved.add_part(capacitor_info, "10%", "50 V");
+        bom_row withdrawal;
+        withdrawal.name = capacitor_info.name;
+        withdrawal.supplier_part = capacitor_info.supplier_part;
+        withdrawal.quantity = 2;
+        saved.confirm_stock_plan(saved.make_outbound_plan({withdrawal}, 1));
+
+        const data_file archive(test_parts, test_records);
+        archive.save_data(saved);
+        archive.save_data(saved);
+        stock_manage restored;
+        restored.add_part(quoted);
+        archive.load_data(restored);
+        for (const auto& id : {plain_id, resistor_id_saved, capacitor_id_saved}) {
+            const auto* item = restored.find_part(id);
+            if (item == nullptr || item->format_details() != saved.find_part(id)->format_details()) {
+                throw runtime_error("Restored part attributes differ: " + id);
+            }
+        }
+        if (dynamic_cast<const resistor*>(restored.find_part(resistor_id_saved)) == nullptr ||
+            dynamic_cast<const capacitor*>(restored.find_part(capacitor_id_saved)) == nullptr ||
+            restored.find_part(capacitor_id_saved)->stock_quantity != 0) {
+            throw runtime_error("Restored part type or zero stock is incorrect");
+        }
+        const auto& expected = saved.get_records();
+        const auto& actual = restored.get_records();
+        if (actual.size() != expected.size()) throw runtime_error("Restored record count differs");
+        for (size_t i = 0; i < actual.size(); ++i) {
+            const auto& a = actual[i];
+            const auto& b = expected[i];
+            if (a.operation_time != b.operation_time || a.part_id != b.part_id || a.name != b.name ||
+                a.quantity != b.quantity || a.direction != b.direction || a.source != b.source) {
+                throw runtime_error("Restored operation record differs");
+            }
+        }
+        if (restored.add_part(quoted) != "P-4") throw runtime_error("Next part ID was not restored");
+
+        // 损坏第二份文件，加载失败后原来的库存和记录都应保留
+        {
+            ofstream broken(test_records, ios::binary | ios::trunc);
+            broken << "invalid header\n";
+            if (!broken) throw runtime_error("Cannot write invalid archive fixture");
+        }
+        bool rejected = false;
+        try {
+            archive.load_data(restored);
+        } catch (const runtime_error&) {
+            rejected = true;
+        }
+        if (!rejected || restored.find_part("P-4") == nullptr || actual.size() != expected.size() + 1) {
+            throw runtime_error("Invalid archive changed inventory or records");
+        }
+        cout << "[PASS] CSV archive: types, attributes, records, next ID and failed load\n";
+    } catch (const exception& error) {
+        cout << "[FAIL] CSV archive: " << error.what() << '\n';
+        ++failures;
+    }
+    remove(test_parts.c_str());
+    remove(test_records.c_str());
 
     cout << "Failures: " << failures << '\n';
     return failures == 0 ? 0 : 1;

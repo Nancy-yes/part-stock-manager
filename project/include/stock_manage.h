@@ -20,6 +20,7 @@ public:
 
 //管理内存中的元器件库存和操作记录
 class stock_manage {
+    friend class data_file;
 public:
     //按供应商料号生成计划，未匹配或多重匹配时留待选择
     stock_plan make_stock_plan(const std::vector<bom_row>& rows) const;
