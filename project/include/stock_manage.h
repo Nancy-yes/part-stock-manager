@@ -5,6 +5,7 @@
 #include "stock_plan.h"
 #include <memory>
 #include <ostream>
+#include <string_view>
 #include <vector>
 
 //一次出入库操作的记录
@@ -42,6 +43,14 @@ public:
     void stock_out(const std::string& part_id, int quantity);
     //返回指定物料，编号不存在时返回空指针
     const part* find_part(const std::string& part_id) const;
+    //----------ai_begin----------
+    // AI 增加库存列表和按编号修改物料资料的接口
+    enum class part_kind { ordinary, resistor, capacitor };
+    static part_kind classify_category(std::string_view category);
+    std::vector<const part*> get_parts() const;
+    void update_part(const part& info, const std::string& tolerance,
+                     const std::string& power_watts, const std::string& voltage_rated);
+    //----------ai_end----------
     //按字段查询物料，1料号、2名称、3规格值、4封装、5立创元件名
     std::vector<const part*> search_part(int field, const std::string& keyword) const;
     //按库存编号设置非负的库存下限

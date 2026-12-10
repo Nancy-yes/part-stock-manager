@@ -35,6 +35,7 @@
                 "project/src/data_file.cpp",
                 "project/src/stock_batch.cpp",
                 "project/src/bom_reader_ai.cpp",
+                "project/src/console_ui_ai.cpp",
                 "-o",
                 "project/build/part_stock_manager.exe"
             ],

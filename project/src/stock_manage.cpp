@@ -7,6 +7,51 @@
 
 using namespace std;
 
+//----------ai_begin----------
+// AI 复用分类和物料构造逻辑供建档与资料修改使用
+stock_manage::part_kind stock_manage::classify_category(string_view category) {
+    auto separator = category.find(':');
+    if (separator == string_view::npos) {
+        separator = category.find(u8"：");
+    }
+    category = category.substr(0, separator);
+    const auto first = category.find_first_not_of(" \t\r\n");
+    if (first != string_view::npos) {
+        category = category.substr(first, category.find_last_not_of(" \t\r\n") - first + 1);
+        if (category == u8"电阻") {
+            return part_kind::resistor;
+        }
+        if (category == u8"电容") {
+            return part_kind::capacitor;
+        }
+    }
+    return part_kind::ordinary;
+}
+
+namespace {
+
+unique_ptr<part> make_part(const part& info, stock_manage::part_kind kind, const string& tolerance,
+                           const string& power_watts, const string& voltage_rated) {
+    if (kind == stock_manage::part_kind::resistor) {
+        auto item = make_unique<resistor>();
+        static_cast<part&>(*item) = info;
+        item->tolerance = tolerance;
+        item->power_watts = power_watts;
+        return item;
+    }
+    if (kind == stock_manage::part_kind::capacitor) {
+        auto item = make_unique<capacitor>();
+        static_cast<part&>(*item) = info;
+        item->tolerance = tolerance;
+        item->voltage_rated = voltage_rated;
+        return item;
+    }
+    return make_unique<part>(info);
+}
+
+} // namespace
+//----------ai_end----------
+
 //按分类识别类型并保存物料
 string stock_manage::add_part(const part& info, const string& tolerance,
                               const string& power_watts, const string& voltage_rated) {
@@ -17,38 +62,7 @@ string stock_manage::add_part(const part& info, const string& tolerance,
     if (next_id == INT_MAX) {
         throw overflow_error("Part ID limit reached");
     }
-    string main_category = info.category;  //主分类
-    const size_t first = main_category.find_first_not_of(" \t\r\n");  //首个非空白位置
-    if (first != string::npos) {
-        main_category.erase(0, first);
-        size_t separator = main_category.find(':');  //分类分隔位置
-        if (separator == string::npos) {
-            separator = main_category.find(u8"：");
-        }
-        if (separator != string::npos) {
-            main_category.erase(separator);
-        }
-        main_category.erase(main_category.find_last_not_of(" \t\r\n") + 1);
-    } else {
-        main_category.clear();
-    }
-    unique_ptr<part> item;  //待建档的元器件
-    if (main_category == u8"电容" || main_category == u8"电阻") {
-        if (main_category == u8"电容") {
-            unique_ptr<capacitor> new_capacitor(new capacitor);  //电容对象
-            new_capacitor->tolerance = tolerance;
-            new_capacitor->voltage_rated = voltage_rated;
-            item = move(new_capacitor);
-        } else {
-            unique_ptr<resistor> new_resistor(new resistor);  //电阻对象
-            new_resistor->tolerance = tolerance;
-            new_resistor->power_watts = power_watts;
-            item = move(new_resistor);
-        }
-    } else {
-        item.reset(new part);
-    }
-    static_cast<part&>(*item) = info;
+    auto item = make_part(info, classify_category(info.category), tolerance, power_watts, voltage_rated);
     item->part_id = "P-" + to_string(next_id);
     const string assigned_id = item->part_id;  //分配的库存编号
     stock_record record = make_record(*item, item->stock_quantity, "in");  //初始入库记录
@@ -98,6 +112,45 @@ const part* stock_manage::find_part(const string& part_id) const {
     }
     return nullptr;
 }
+
+//----------ai_begin----------
+// AI 增加全库存读取及保留库存数量和历史记录的资料更新
+vector<const part*> stock_manage::get_parts() const {
+    vector<const part*> result;
+    result.reserve(parts.size());
+    for (const auto& item : parts) {
+        result.push_back(item.get());
+    }
+    return result;
+}
+
+void stock_manage::update_part(const part& info, const string& tolerance,
+                              const string& power_watts, const string& voltage_rated) {
+    if (info.name.find_first_not_of(" \t\r\n") == string::npos) {
+        throw invalid_argument("Part name is required");
+    }
+    for (auto& item : parts) {
+        if (item->part_id != info.part_id) {
+            continue;
+        }
+        part_kind kind = classify_category(info.category);
+        if (item->category == info.category) {
+            kind = part_kind::ordinary;
+            if (dynamic_cast<const resistor*>(item.get())) {
+                kind = part_kind::resistor;
+            } else if (dynamic_cast<const capacitor*>(item.get())) {
+                kind = part_kind::capacitor;
+            }
+        }
+        auto updated = make_part(info, kind, tolerance, power_watts, voltage_rated);
+        updated->stock_quantity = item->stock_quantity;
+        updated->min_stock = item->min_stock;
+        item = move(updated);
+        return;
+    }
+    throw invalid_argument("Part ID not found");
+}
+//----------ai_end----------
 
 //按编号修改物料的库存下限
 void stock_manage::set_min_stock(const string& part_id, int min_stock) {
