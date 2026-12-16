@@ -81,6 +81,42 @@ bool same_path(const native_path& first, const native_path& second) {
                           second.c_str(), -1) == CSTR_EQUAL;
 }
 
+//识别从可执行文件所在 build 目录直接启动的情况
+bool uses_parent_archive() {
+    if (GetFileAttributesW(L"data") != INVALID_FILE_ATTRIBUTES) {
+        return false;
+    }
+    const DWORD error = GetLastError();
+    if (error != ERROR_FILE_NOT_FOUND && error != ERROR_PATH_NOT_FOUND) {
+        return false;
+    }
+
+    constexpr DWORD path_capacity = 32768;
+    wstring module(path_capacity, L'\0');
+    const DWORD module_length = GetModuleFileNameW(nullptr, module.data(), path_capacity);
+    if (module_length == 0 || module_length >= path_capacity) {
+        return false;
+    }
+    module.resize(module_length);
+    const auto filename = module.find_last_of(L"\\/");
+    if (filename == wstring::npos) {
+        return false;
+    }
+    module.resize(filename);
+    const auto parent = module.find_last_of(L"\\/");
+    if (parent == wstring::npos || !same_path(module.substr(parent + 1), L"build")) {
+        return false;
+    }
+
+    wstring working(path_capacity, L'\0');
+    const DWORD working_length = GetCurrentDirectoryW(path_capacity, working.data());
+    if (working_length == 0 || working_length >= path_capacity) {
+        return false;
+    }
+    working.resize(working_length);
+    return same_path(module, working);
+}
+
 bool file_exists(const native_path& path) {
     const DWORD attributes = GetFileAttributesW(path.c_str());
     if (attributes == INVALID_FILE_ATTRIBUTES) {
@@ -277,6 +313,16 @@ bool roll_back(archive_file& file) {
 }
 
 }  // namespace
+
+//双击 build 下的程序时读取项目存档，其他启动方式沿用工作目录存档
+data_file data_file::for_application() {
+#ifdef _WIN32
+    if (uses_parent_archive()) {
+        return data_file("../data/parts.csv", "../data/records.csv");
+    }
+#endif
+    return data_file("data/parts.csv", "data/records.csv");
+}
 
 void data_file::save_data(const stock_manage& inventory) const {
     const lock_guard<mutex> lock(archive_mutex);

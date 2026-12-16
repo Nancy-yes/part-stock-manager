@@ -46,7 +46,7 @@ private:
     bool changing = false;  //批量更新控件时忽略联动消息
     bool status_error = false, feedback_error = false;  //提示颜色状态
     stock_manage model;  //库存和流水
-    const data_file archive{"data/parts.csv", "data/records.csv"};  //与控制台共用的存档格式
+    const data_file archive = data_file::for_application();  //与控制台共用的存档路径
     std::vector<table_column> columns;  //当前列表的列定义
     std::vector<table_row> view_rows;  //当前列表的显示数据
     std::vector<std::string> part_ids;  //列表行对应的稳定物料 ID

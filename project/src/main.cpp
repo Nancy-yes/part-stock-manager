@@ -670,7 +670,7 @@ int main(int argc, char* argv[]) {
     }
 
     stock_manage inventory;
-    const data_file archive("data/parts.csv", "data/records.csv");
+    const auto archive = data_file::for_application();
 #ifdef _WIN32
     const HANDLE console = GetStdHandle(STD_INPUT_HANDLE);
     DWORD mode = 0;

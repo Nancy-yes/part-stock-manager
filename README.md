@@ -14,7 +14,7 @@ Set-Location project
 .\build\part_stock_manager_gui.exe
 ```
 
-其他 MinGW-w64 安装位置可通过脚本的 `-Compiler` 参数指定，VS Code 调试器路径可在 `.vscode/launch.json` 调整。两个版本各自编译，并从工作目录的 `data/` 读取同一对 CSV。编辑同一份存档时，请使用一个版本。
+其他 MinGW-w64 安装位置可通过脚本的 `-Compiler` 参数指定，VS Code 调试器路径可在 `.vscode/launch.json` 调整。Windows 上也可以双击 `project/build/` 中的任一程序，两者都会读取同级项目中的 `project/data/`。编辑同一份存档时，请使用一个版本。
 
 库存页输入关键词即可过滤，双击物料可查看并复制完整资料。BOM 页先选出入库方向，再选择文件；匹配完明细后生成预览。遇到缺料可调整板数或处理指定行，重新生成预览后再确认。
 
@@ -30,13 +30,13 @@ Set-Location project
 New-Item -ItemType Directory -Path project/build -Force | Out-Null
 $sources = Get-ChildItem -LiteralPath project/src -Filter '*.cpp' -File |
     Select-Object -ExpandProperty FullName
-g++ -std=c++17 -Wall -Wextra -Wpedantic -I project/include $sources -o project/build/part_stock_manager.exe
+g++ -std=c++17 -Wall -Wextra -Wpedantic -static -I project/include $sources -o project/build/part_stock_manager.exe
 if ($LASTEXITCODE -ne 0) { throw '构建失败' }
 Set-Location project
 .\build\part_stock_manager.exe
 ```
 
-启动时从工作目录的 `data/parts.csv` 和 `data/records.csv` 加载数据。选 `10` 保存，选 `0` 保存并退出。操作中可输入 `/cancel` 返回主菜单。
+程序优先读取当前工作目录的 `data/parts.csv` 和 `data/records.csv`。双击 `build/` 内的程序时，若 `build/` 下没有 `data/`，则读取上一级的 `data/`。选 `10` 保存，选 `0` 保存并退出。操作中可输入 `/cancel` 返回主菜单。
 
 ## 用存档副本演示
 

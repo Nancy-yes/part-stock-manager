@@ -25,6 +25,7 @@
                 "-Wall",
                 "-Wextra",
                 "-Wpedantic",
+                "-static",
                 "-I",
                 "project/include",
                 "project/src/main.cpp",

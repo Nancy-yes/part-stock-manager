@@ -11,6 +11,11 @@ public:
     //设置库存文件和记录文件的路径
     data_file(const std::string& parts_path, const std::string& records_path);
 
+    //----------ai_begin----------
+    //确定控制台与图形版启动时共用的存档路径
+    static data_file for_application();
+    //----------ai_end----------
+
     //成组保存全部库存属性、实际物料类型和历史记录，失败时报错
     void save_data(const stock_manage& inventory) const;
 

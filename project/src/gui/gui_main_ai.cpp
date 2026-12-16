@@ -403,7 +403,7 @@ void stock_window::load_archive() {
     if (!ready) {
         show_feedback(problem, true);
         ask(window, L"加载存档失败", problem +
-            L"\n请检查启动目录及 data 文件夹中的两份 CSV，再点击“重试加载”。", {L"知道了"}, true);
+            L"\n请检查提示路径中的两份 CSV，再点击“重试加载”。", {L"知道了"}, true);
     }
 }
 
