@@ -1,5 +1,14 @@
 #include "bom_reader_ai.h"
 #include "capacitor.h"
+//----------ai_begin----------
+// AI 为控制台入口引入菜单接口和 Windows 编码支持
+#include "console_ui_ai.h"
+#include <streambuf>
+#include <string_view>
+#ifdef _WIN32
+#include <windows.h>
+#endif
+//----------ai_end----------
 #include "data_file.h"
 #include "part.h"
 #include "resistor.h"
@@ -17,7 +26,7 @@
 
 using namespace std;
 
-int main() {
+static int run_self_tests() {
     
 
     //----------ai_begin----------
@@ -567,3 +576,110 @@ int main() {
     return failures == 0 ? 0 : 1;
     //----------ai_end----------
 }
+
+//----------ai_begin----------
+// AI 读取 Windows 控制台的 Unicode 输入并在退出时恢复终端编码
+#ifdef _WIN32
+namespace {
+
+class windows_console_encoding {
+public:
+    windows_console_encoding() {
+        if (input_code_page != 0) {
+            SetConsoleCP(CP_UTF8);
+        }
+        if (output_code_page != 0) {
+            SetConsoleOutputCP(CP_UTF8);
+        }
+    }
+
+    ~windows_console_encoding() {
+        cout.flush();
+        cerr.flush();
+        if (input_code_page != 0) {
+            SetConsoleCP(input_code_page);
+        }
+        if (output_code_page != 0) {
+            SetConsoleOutputCP(output_code_page);
+        }
+    }
+
+private:
+    const UINT input_code_page = GetConsoleCP();
+    const UINT output_code_page = GetConsoleOutputCP();
+};
+
+class windows_console_input : public streambuf {
+public:
+    explicit windows_console_input(HANDLE console) : console(console) {}
+
+private:
+    HANDLE console;
+    wchar_t pending_surrogate = 0;
+    string utf8;
+
+    int_type underflow() override {
+        if (gptr() != egptr()) {
+            return traits_type::to_int_type(*gptr());
+        }
+
+        constexpr DWORD input_capacity = 32768;
+        wchar_t wide[input_capacity];
+        do {
+            const DWORD offset = pending_surrogate == 0 ? 0 : 1;
+            wide[0] = pending_surrogate;
+            DWORD count = 0;
+            if (!ReadConsoleW(console, wide + offset, input_capacity - offset, &count, nullptr) ||
+                count == 0 || wide[0] == L'\x1a') {
+                return traits_type::eof();
+            }
+            count += offset;
+            pending_surrogate = 0;
+            if (wide[count - 1] >= 0xd800 && wide[count - 1] <= 0xdbff) {
+                pending_surrogate = wide[--count];
+            }
+            if (count != 0) {
+                utf8.resize(count * 3);
+                const int bytes = WideCharToMultiByte(CP_UTF8, 0, wide, count, utf8.data(),
+                                                      static_cast<int>(utf8.size()), nullptr, nullptr);
+                if (bytes == 0) {
+                    return traits_type::eof();
+                }
+                setg(utf8.data(), utf8.data(), utf8.data() + bytes);
+                return traits_type::to_int_type(*gptr());
+            }
+        } while (pending_surrogate != 0);
+        return traits_type::eof();
+    }
+};
+
+} // namespace
+#endif
+
+// AI 接入正式菜单和原有验收模式
+int main(int argc, char* argv[]) {
+#ifdef _WIN32
+    const windows_console_encoding encoding;
+#endif
+    if (argc == 2 && string_view(argv[1]) == "--self-test") {
+        return run_self_tests();
+    }
+    if (argc != 1) {
+        cerr << "用法：part_stock_manager [--self-test]\n";
+        return 1;
+    }
+
+    stock_manage inventory;
+    const data_file archive("data/parts.csv", "data/records.csv");
+#ifdef _WIN32
+    const HANDLE console = GetStdHandle(STD_INPUT_HANDLE);
+    DWORD mode = 0;
+    if (GetConsoleMode(console, &mode)) {
+        windows_console_input buffer(console);
+        istream input(&buffer);
+        return run_console_ui(inventory, archive, input, cout);
+    }
+#endif
+    return run_console_ui(inventory, archive, cin, cout);
+}
+//----------ai_end----------

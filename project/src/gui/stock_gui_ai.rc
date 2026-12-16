@@ -1,0 +1,4 @@
+//----------ai_begin----------
+//AI 加入 Windows 公共控件和 DPI 资源
+1 24 "stock_gui_ai.manifest"
+//----------ai_end----------

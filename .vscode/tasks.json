@@ -35,6 +35,7 @@
                 "project/src/data_file.cpp",
                 "project/src/stock_batch.cpp",
                 "project/src/bom_reader_ai.cpp",
+                "project/src/console_ui_ai.cpp",
                 "-o",
                 "project/build/part_stock_manager.exe"
             ],
@@ -49,6 +50,23 @@
                 "kind": "build",
                 "isDefault": true
             }
+        },
+        {
+            "type": "process",
+            "label": "构建元器件库图形界面",
+            "command": "powershell.exe",
+            "args": [
+                "-NoProfile",
+                "-ExecutionPolicy",
+                "Bypass",
+                "-File",
+                "project/build_gui_ai.ps1"
+            ],
+            "options": {
+                "cwd": "${workspaceFolder}"
+            },
+            "problemMatcher": ["$gcc"],
+            "group": "build"
         }
     ],
     "version": "2.0.0"
