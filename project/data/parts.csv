@@ -1,5 +1,5 @@
 ﻿type,part_id,name,lcsc_part_name,footprint,value,category,manufacturer_part,manufacturer,supplier_part,stock_quantity,shelf_number,box_number,min_stock,tolerance,power_watts,voltage_rated
-part,P-1,ZX-XH2.54-2PZZ,1x2P 间距:2.5mm 直插 系列:XH,CONN-TH_2P-P2.50_HX25003-2A,,连接器:线对板针座,ZX-XH2.54-2PZZ,Megastar(兆星),C7429632,7,,,0,,,
+part,P-1,ZX-XH2.54-2PZZ,1x2P 间距:2.5mm 直插 系列:XH,CONN-TH_2P-P2.50_HX25003-2A,,连接器:线对板针座,ZX-XH2.54-2PZZ,Megastar(兆星),C7429632,8,,,20,,,
 part,P-2,DBT10-7.62-2P-GN-P,7.62mm 1x2P 每排P数:2 排数:1 直针 边脚,CONN-TH_2P-P7.62_DBT10-7.62-2P,,连接器:栅栏式接线端子,DBT10-7.62-2P-GN-P,DORABO(地博电气),C395930,3,,,0,,,
 capacitor,P-3,33pF,33pF ±5% 50V,C0805,33pF,电容:贴片电容(MLCC),0805N330J500CT,Walsin(华新科),C123646,4,,,0,±5%,,
 capacitor,P-4,1uF,1uF ±10% 50V,C0805,1uF,电容:贴片电容(MLCC),CL21B105KBFNNNE,SAMSUNG(三星),C28323,5,,,0,±10%,,
@@ -17,3 +17,5 @@ resistor,P-15,22Ω,22Ω ±1% 125mW 厚膜电阻,R0805,22Ω,电阻:贴片电阻,0
 resistor,P-16,20kΩ,20kΩ ±1% 125mW 厚膜电阻,R0805,20kΩ,电阻:贴片电阻,0805W8F2002T5E,UNI-ROYAL(厚声),C4328,2,,,0,±1%,,
 resistor,P-17,10kΩ,厚膜电阻 10kΩ ±1% 125mW,R0805,10kΩ,电阻:贴片电阻,RC0805FR-0710KL,YAGEO(国巨),C84376,4,,,0,±1%,,
 part,P-18,UCC21520DWR,UCC21520DWR,SOIC-16_L10.3-W7.5-P1.27-LS10.3-BL,,电源管理:隔离式栅极驱动器,UCC21520DWR,TI(德州仪器),C601651,2,,,0,,,
+resistor,P-19,厚膜电阻,,R0603,10K,电阻,,,,100,,,10,1%,125mW,
+resistor,P-20,厚膜电阻,,,10K,电阻,,,,100,,,10,1%,125mW,

@@ -10,6 +10,16 @@
             "MIMode": "gdb",
             "miDebuggerPath": "C:\\APP\\mingw64\\bin\\gdb.exe",
             "preLaunchTask": "构建元器件库管理系统"
+        },
+        {
+            "name": "运行元器件库图形界面",
+            "type": "cppdbg",
+            "request": "launch",
+            "program": "${workspaceFolder}/project/build/part_stock_manager_gui.exe",
+            "cwd": "${workspaceFolder}/project",
+            "MIMode": "gdb",
+            "miDebuggerPath": "C:\\APP\\mingw64\\bin\\gdb.exe",
+            "preLaunchTask": "构建元器件库图形界面"
         }
     ]
 }

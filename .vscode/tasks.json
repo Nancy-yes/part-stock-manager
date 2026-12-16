@@ -50,6 +50,23 @@
                 "kind": "build",
                 "isDefault": true
             }
+        },
+        {
+            "type": "process",
+            "label": "构建元器件库图形界面",
+            "command": "powershell.exe",
+            "args": [
+                "-NoProfile",
+                "-ExecutionPolicy",
+                "Bypass",
+                "-File",
+                "project/build_gui_ai.ps1"
+            ],
+            "options": {
+                "cwd": "${workspaceFolder}"
+            },
+            "problemMatcher": ["$gcc"],
+            "group": "build"
         }
     ],
     "version": "2.0.0"

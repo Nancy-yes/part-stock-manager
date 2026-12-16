@@ -2,6 +2,24 @@
 
 C++17 控制台程序，支持元器件建档、嘉立创 BOM 批量出入库、查询、低库存提醒和 CSV 存档。
 
+## 运行 Windows 图形界面
+
+图形版使用 Win32 Unicode API 和 Windows 公共控件，由 MinGW-w64 的 `g++` 和 `windres` 构建。运行时使用 Windows 系统组件。源文件位于 `project/src/gui/`，头文件位于 `project/include/gui/`。
+
+在 VS Code 的「运行和调试」下拉菜单选择 **运行元器件库图形界面**，再按 **F5**。也可以从仓库根目录执行：
+
+```powershell
+powershell.exe -NoProfile -ExecutionPolicy Bypass -File project/build_gui_ai.ps1
+Set-Location project
+.\build\part_stock_manager_gui.exe
+```
+
+其他 MinGW-w64 安装位置可通过脚本的 `-Compiler` 参数指定，VS Code 调试器路径可在 `.vscode/launch.json` 调整。两个版本各自编译，并从工作目录的 `data/` 读取同一对 CSV。编辑同一份存档时，请使用一个版本。
+
+库存页输入关键词即可过滤，双击物料可查看并复制完整资料。BOM 页先选出入库方向，再选择文件；匹配完明细后生成预览。遇到缺料可调整板数或处理指定行，重新生成预览后再确认。
+
+批量入库时，可以点击「全选」，或按住 Ctrl/Shift 选择部分行，再点击「批量新建」。已有合并目标的行会先提示确认是否改为新建。处理完成后点击「生成预览」，再确认执行入库。
+
 ## 构建并运行
 
 在 VS Code 中打开仓库根目录。默认构建任务使用 `C:\APP\mingw64\bin\g++.exe`，可在 `.vscode/tasks.json` 中按本机安装位置调整。按 **F5** 构建并启动菜单。
