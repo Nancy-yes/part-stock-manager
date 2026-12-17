@@ -1,0 +1,81 @@
+<mxfile host="Electron">
+  <diagram id="stock-simple" name="系统UML类图">
+    <mxGraphModel dx="1960" dy="1292" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="850" pageHeight="510" background="#ffffff" math="0" shadow="0">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+        <mxCell id="data_file" parent="1" style="html=1;whiteSpace=wrap;fillColor=#ffffff;strokeColor=#000000;fontColor=#000000;strokeWidth=2;fontFamily=Microsoft YaHei;fontSize=17;align=center;verticalAlign=middle;" value="&lt;b&gt;data_file&lt;/b&gt;&lt;br&gt;保存与恢复" vertex="1">
+          <mxGeometry height="60" width="168" x="-509" y="100" as="geometry" />
+        </mxCell>
+        <mxCell id="stock_manage" parent="1" style="html=1;whiteSpace=wrap;fillColor=#ffffff;strokeColor=#000000;fontColor=#000000;strokeWidth=2;fontFamily=Microsoft YaHei;fontSize=17;align=center;verticalAlign=middle;" value="&lt;b&gt;stock_manage&lt;/b&gt;&lt;br&gt;库存管理" vertex="1">
+          <mxGeometry height="60" width="168" x="-144" y="-62" as="geometry" />
+        </mxCell>
+        <mxCell id="part" parent="1" style="html=1;whiteSpace=wrap;fillColor=#ffffff;strokeColor=#000000;fontColor=#000000;strokeWidth=2;fontFamily=Microsoft YaHei;fontSize=17;align=center;verticalAlign=middle;" value="&lt;b&gt;part&lt;/b&gt;&lt;br&gt;元器件基类" vertex="1">
+          <mxGeometry height="60" width="168" x="100" y="-62" as="geometry" />
+        </mxCell>
+        <mxCell id="stock_plan" parent="1" style="html=1;whiteSpace=wrap;fillColor=#ffffff;strokeColor=#000000;fontColor=#000000;strokeWidth=2;fontFamily=Microsoft YaHei;fontSize=17;align=center;verticalAlign=middle;" value="&lt;b&gt;stock_plan&lt;/b&gt;&lt;br&gt;出入库计划" vertex="1">
+          <mxGeometry height="60" width="168" x="-330" y="100" as="geometry" />
+        </mxCell>
+        <mxCell id="stock_record" parent="1" style="html=1;whiteSpace=wrap;fillColor=#ffffff;strokeColor=#000000;fontColor=#000000;strokeWidth=2;fontFamily=Microsoft YaHei;fontSize=17;align=center;verticalAlign=middle;" value="&lt;b&gt;stock_record&lt;/b&gt;&lt;br&gt;出入库记录" vertex="1">
+          <mxGeometry height="60" width="168" x="-144" y="100" as="geometry" />
+        </mxCell>
+        <mxCell id="resistor" parent="1" style="html=1;whiteSpace=wrap;fillColor=#ffffff;strokeColor=#000000;fontColor=#000000;strokeWidth=2;fontFamily=Microsoft YaHei;fontSize=17;align=center;verticalAlign=middle;" value="&lt;b&gt;resistor&lt;/b&gt;&lt;br&gt;电阻" vertex="1">
+          <mxGeometry height="60" width="130" x="50" y="100" as="geometry" />
+        </mxCell>
+        <mxCell id="capacitor" parent="1" style="html=1;whiteSpace=wrap;fillColor=#ffffff;strokeColor=#000000;fontColor=#000000;strokeWidth=2;fontFamily=Microsoft YaHei;fontSize=17;align=center;verticalAlign=middle;" value="&lt;b&gt;capacitor&lt;/b&gt;&lt;br&gt;电容" vertex="1">
+          <mxGeometry height="60" width="130" x="188" y="100" as="geometry" />
+        </mxCell>
+        <mxCell id="data_file-stock_manage" edge="1" parent="1" source="data_file" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;whiteSpace=wrap;fillColor=#ffffff;strokeColor=#000000;fontColor=#000000;strokeWidth=2;fontFamily=Microsoft YaHei;fontSize=15;labelBackgroundColor=#ffffff;exitX=0.5;exitY=0;entryX=0;entryY=0.25;dashed=1;endArrow=open;endFill=0;exitDx=0;exitDy=0;entryDx=0;entryDy=0;" target="stock_manage" value="">
+          <mxGeometry relative="1" x="-0.1444" as="geometry" />
+        </mxCell>
+        <mxCell id="9XsJSFGWgcQHxbdHg8HD-4" connectable="0" parent="data_file-stock_manage" style="edgeLabel;html=1;align=center;verticalAlign=middle;resizable=0;points=[];inheritText=1;fontFamily=Microsoft YaHei;fontSize=15;fontColor=#000000;labelBackgroundColor=#ffffff;" value="友元访问" vertex="1">
+          <mxGeometry relative="1" x="-0.3784" y="3" as="geometry">
+            <mxPoint y="53" as="offset" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="stock_manage-part" edge="1" parent="1" source="stock_manage" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;whiteSpace=wrap;fillColor=#ffffff;strokeColor=#000000;fontColor=#000000;strokeWidth=2;fontFamily=Microsoft YaHei;fontSize=15;labelBackgroundColor=#ffffff;exitX=1;exitY=0.5;entryX=0;entryY=0.5;startArrow=diamondThin;startFill=1;endArrow=none;" target="part" value="&lt;div&gt;&lt;br&gt;&lt;/div&gt;">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="9XsJSFGWgcQHxbdHg8HD-3" connectable="0" parent="stock_manage-part" style="edgeLabel;html=1;align=center;verticalAlign=middle;resizable=0;points=[];inheritText=1;fontFamily=Microsoft YaHei;fontSize=15;fontColor=#000000;labelBackgroundColor=#ffffff;" value="组合" vertex="1">
+          <mxGeometry relative="1" x="-0.0145" y="3" as="geometry">
+            <mxPoint x="9" as="offset" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="stock_manage-stock_plan" edge="1" parent="1" source="stock_manage" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;whiteSpace=wrap;fillColor=#ffffff;strokeColor=#000000;fontColor=#000000;strokeWidth=2;fontFamily=Microsoft YaHei;fontSize=15;labelBackgroundColor=#ffffff;exitX=0;exitY=0.75;entryX=0.5;entryY=0;dashed=1;endArrow=open;endFill=0;exitDx=0;exitDy=0;" target="stock_plan" value="">
+          <mxGeometry relative="1" x="0.5342" as="geometry">
+            <mxPoint as="offset" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="9XsJSFGWgcQHxbdHg8HD-1" connectable="0" parent="stock_manage-stock_plan" style="edgeLabel;html=1;align=center;verticalAlign=middle;resizable=0;points=[];inheritText=1;fontFamily=Microsoft YaHei;fontSize=15;fontColor=#000000;labelBackgroundColor=#ffffff;" value="使用" vertex="1">
+          <mxGeometry relative="1" x="-0.3195" y="-3" as="geometry">
+            <mxPoint x="-31" y="40" as="offset" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="stock_manage-stock_record" edge="1" parent="1" source="stock_manage" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;whiteSpace=wrap;fillColor=#ffffff;strokeColor=#000000;fontColor=#000000;strokeWidth=2;fontFamily=Microsoft YaHei;fontSize=15;labelBackgroundColor=#ffffff;exitX=0.5;exitY=1;entryX=0.5;entryY=0;startArrow=diamondThin;startFill=1;endArrow=none;exitDx=0;exitDy=0;" target="stock_record" value="">
+          <mxGeometry relative="1" x="0.1355" as="geometry" />
+        </mxCell>
+        <mxCell id="9XsJSFGWgcQHxbdHg8HD-2" connectable="0" parent="stock_manage-stock_record" style="edgeLabel;html=1;align=center;verticalAlign=middle;resizable=0;points=[];inheritText=1;fontFamily=Microsoft YaHei;fontSize=15;fontColor=#000000;labelBackgroundColor=#ffffff;" value="组合" vertex="1">
+          <mxGeometry relative="1" x="0.2015" y="1" as="geometry">
+            <mxPoint as="offset" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="resistor-part" edge="1" parent="1" source="resistor" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;whiteSpace=wrap;fillColor=#ffffff;strokeColor=#000000;fontColor=#000000;strokeWidth=2;fontFamily=Microsoft YaHei;fontSize=15;labelBackgroundColor=#ffffff;exitX=0.5;exitY=0;entryX=0.5;entryY=1;endArrow=block;endFill=0;" target="part" value="">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="115" y="45" />
+              <mxPoint x="184" y="45" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="capacitor-part" edge="1" parent="1" source="capacitor" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;whiteSpace=wrap;fillColor=#ffffff;strokeColor=#000000;fontColor=#000000;strokeWidth=2;fontFamily=Microsoft YaHei;fontSize=15;labelBackgroundColor=#ffffff;exitX=0.5;exitY=0;entryX=0.5;entryY=1;endArrow=block;endFill=0;" target="part" value="">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="253" y="45" />
+              <mxPoint x="184" y="45" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>

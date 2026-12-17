@@ -1,5 +1,5 @@
 //----------ai_begin----------
-// AI 实现 BOM 解码、分列和校验，Category 映射由用户补充
+// AI 实现 BOM 解码、分列和校验
 #include "bom_reader_ai.h"
 
 #include <cerrno>

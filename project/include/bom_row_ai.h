@@ -1,5 +1,5 @@
 //----------ai_begin----------
-// AI 编写 BOM 明细结构，Category 字段由用户补充
+// AI 编写 BOM 明细结构
 #ifndef BOM_ROW_AI_H
 #define BOM_ROW_AI_H
 

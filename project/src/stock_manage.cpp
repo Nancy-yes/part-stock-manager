@@ -7,8 +7,6 @@
 
 using namespace std;
 
-//----------ai_begin----------
-// AI 复用分类和物料构造逻辑供建档与资料修改使用
 stock_manage::part_kind stock_manage::classify_category(string_view category) {
     auto separator = category.find(':');
     if (separator == string_view::npos) {
@@ -49,8 +47,7 @@ unique_ptr<part> make_part(const part& info, stock_manage::part_kind kind, const
     return make_unique<part>(info);
 }
 
-} // namespace
-//----------ai_end----------
+} 
 
 //按分类识别类型并保存物料
 string stock_manage::add_part(const part& info, const string& tolerance,
@@ -114,7 +111,7 @@ const part* stock_manage::find_part(const string& part_id) const {
 }
 
 //----------ai_begin----------
-// AI 增加全库存读取及保留库存数量和历史记录的资料更新
+// AI 新增全库存读取和物料资料更新，更新时保留原有库存数量、下限和历史记录
 vector<const part*> stock_manage::get_parts() const {
     vector<const part*> result;
     result.reserve(parts.size());
